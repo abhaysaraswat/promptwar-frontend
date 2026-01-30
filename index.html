@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-Powered Snake Game with Google services integration, featuring Firebase leaderboards, Gemini AI hints, and Calendar challenges.">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://accounts.google.com https://generativelanguage.googleapis.com https://www.googleapis.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://www.gstatic.com https://firestore.googleapis.com https://generativelanguage.googleapis.com https://www.googleapis.com https://accounts.google.com;">
+  
+  <title>AI Quest: Snake - Powered by Google AI</title>
+  
+  <!-- Preconnect to external domains -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <!-- Skip to main content link for accessibility -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+  
+  <!-- Screen reader announcer -->
+  <div id="sr-announcer" role="status" aria-live="polite" aria-atomic="true" class="sr-only"></div>
+  
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <h1>AI Quest: Snake</h1>
+      <p>Powered by Google AI & Firebase</p>
+    </header>
+    
+    <!-- User Profile Section -->
+    <div id="userSection" class="user-section" style="display: none;">
+      <div class="user-profile">
+        <img id="userAvatar" src="" alt="User avatar" class="user-avatar">
+        <div class="user-info">
+          <h3 id="userName">Player</h3>
+          <p id="userEmail"></p>
+        </div>
+        <button id="signOutBtn" class="btn btn-secondary" aria-label="Sign out">Sign Out</button>
+      </div>
+    </div>
+    
+    <!-- Sign In Section -->
+    <div id="signInSection" class="panel" style="text-align: center;">
+      <h2>Welcome!</h2>
+      <p style="margin-bottom: 1rem;">Sign in with Google to save your progress, compete on the leaderboard, and unlock AI-powered features.</p>
+      <button id="signInBtn" class="btn" aria-label="Sign in with Google">
+        <span>🔐 Sign In with Google</span>
+      </button>
+    </div>
+    
+    <!-- Daily Challenge Banner -->
+    <div id="challengeBanner" class="challenge-banner" style="display: none;">
+      <h3>🎯 Today's Challenge</h3>
+      <p id="challengeText">Loading...</p>
+    </div>
+    
+    <!-- Main Game Layout -->
+    <main id="main-content" class="game-layout">
+      <!-- Stats Panel -->
+      <aside class="panel" aria-label="Game statistics">
+        <h2>Stats</h2>
+        <div class="stat-item">
+          <span class="stat-label">Score</span>
+          <span id="scoreDisplay" class="stat-value" aria-live="polite">0</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Level</span>
+          <span id="levelDisplay" class="stat-value" aria-live="polite">1</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">Lives</span>
+          <span id="livesDisplay" class="stat-value" aria-live="polite">3</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-label">High Score</span>
+          <span id="highScoreDisplay" class="stat-value">0</span>
+        </div>
+        
+        <div class="btn-group">
+          <button id="startBtn" class="btn" aria-label="Start new game">Start</button>
+          <button id="pauseBtn" class="btn" aria-label="Pause game" disabled>Pause</button>
+        </div>
+        
+        <div class="btn-group">
+          <button id="hintBtn" class="btn btn-secondary" aria-label="Get AI hint" disabled>💡 Hint</button>
+          <button id="settingsBtn" class="btn btn-secondary" aria-label="Open settings">⚙️ Settings</button>
+        </div>
+      </aside>
+      
+      <!-- Game Canvas -->
+      <section class="canvas-container" aria-label="Game board">
+        <canvas id="gameCanvas" aria-label="Snake game canvas"></canvas>
+      </section>
+      
+      <!-- Leaderboard & Activity Log -->
+      <aside class="panel" aria-label="Leaderboard and activity">
+        <h2>Leaderboard</h2>
+        <div id="leaderboardContainer">
+          <p style="text-align: center; color: rgba(255,255,255,0.5);">Sign in to view leaderboard</p>
+        </div>
+        
+        <h2 style="margin-top: 2rem;">Activity Log</h2>
+        <div id="activityLog" aria-live="polite" aria-atomic="false" style="max-height: 200px; overflow-y: auto;">
+          <p style="font-size: 0.9rem; color: rgba(255,255,255,0.6);">Game events will appear here...</p>
+        </div>
+      </aside>
+    </main>
+  </div>
+  
+  <!-- Game Over Modal -->
+  <div id="gameOverModal" class="modal" role="dialog" aria-labelledby="gameOverTitle" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="gameOverTitle" class="modal-title">Game Over!</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      <div id="gameOverMessage" style="margin-bottom: 1.5rem;">
+        <p>Your final score: <strong id="finalScore">0</strong></p>
+        <p>Level reached: <strong id="finalLevel">1</strong></p>
+      </div>
+      <div id="aiMessage" style="padding: 1rem; background: rgba(0,255,247,0.1); border-radius: 8px; margin-bottom: 1.5rem;">
+        <p style="font-style: italic;">Loading AI message...</p>
+      </div>
+      <div id="analysisSection" style="display: none; padding: 1rem; background: rgba(255,255,0,0.1); border-radius: 8px; margin-bottom: 1.5rem;">
+        <h3 style="margin-bottom: 0.5rem; color: var(--color-accent);">Performance Analysis</h3>
+        <p id="analysisText" style="font-size: 0.9rem;"></p>
+      </div>
+      <div class="btn-group">
+        <button id="playAgainBtn" class="btn">Play Again</button>
+        <button id="viewAnalysisBtn" class="btn btn-secondary">View Analysis</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Settings Modal -->
+  <div id="settingsModal" class="modal" role="dialog" aria-labelledby="settingsTitle" aria-hidden="true">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 id="settingsTitle" class="modal-title">Settings</h2>
+        <button class="modal-close" aria-label="Close modal">&times;</button>
+      </div>
+      
+      <div class="setting-item">
+        <label class="setting-label">Color Scheme (Accessibility)</label>
+        <div class="setting-options">
+          <button class="setting-option active" data-scheme="normal" aria-label="Normal color scheme">Normal</button>
+          <button class="setting-option" data-scheme="deuteranopia" aria-label="Deuteranopia color scheme">Deuteranopia</button>
+          <button class="setting-option" data-scheme="protanopia" aria-label="Protanopia color scheme">Protanopia</button>
+          <button class="setting-option" data-scheme="tritanopia" aria-label="Tritanopia color scheme">Tritanopia</button>
+        </div>
+      </div>
+      
+      <div class="setting-item">
+        <label class="setting-label">Font Size</label>
+        <div class="setting-options">
+          <button class="setting-option" data-size="small" aria-label="Small font size">Small</button>
+          <button class="setting-option active" data-size="medium" aria-label="Medium font size">Medium</button>
+          <button class="setting-option" data-size="large" aria-label="Large font size">Large</button>
+        </div>
+      </div>
+      
+      <div class="setting-item">
+        <button id="highContrastToggle" class="btn" aria-label="Toggle high contrast mode">Toggle High Contrast</button>
+      </div>
+      
+      <div class="setting-item">
+        <label class="setting-label">Game Controls</label>
+        <p style="font-size: 0.9rem; color: rgba(255,255,255,0.7);">
+          • Arrow Keys or WASD to move<br>
+          • Space or Escape to pause<br>
+          • Tab to navigate UI<br>
+          • Enter to activate buttons
+        </p>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Scripts -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
